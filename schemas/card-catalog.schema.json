@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hearthstone Guess Legend card catalogue",
+  "type": "object",
+  "required": [
+    "cards"
+  ],
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "nameRu",
+          "aliasesRu",
+          "expansion",
+          "cardClass",
+          "cardType",
+          "manaCost",
+          "rarity",
+          "effect",
+          "flavourText",
+          "audioVerified",
+          "playable"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "nameRu": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliasesRu": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "uniqueItems": true
+          },
+          "expansion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cardClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cardType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "manaCost": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attack": {
+            "type": "number",
+            "minimum": 0
+          },
+          "health": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rarity": {
+            "const": "legendary"
+          },
+          "effect": {
+            "type": "string"
+          },
+          "flavourText": {
+            "type": "string"
+          },
+          "audioVerified": {
+            "type": "boolean"
+          },
+          "playable": {
+            "type": "boolean"
+          },
+          "artPath": {
+            "type": "string",
+            "pattern": "^\\./media/(?!.*\\.\\.)(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\\.(?:png|jpe?g|webp)$"
+          },
+          "audioPaths": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^\\./media/(?!.*\\.\\.)(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\\.(?:ogg|mp3|wav|m4a|aac)$"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "playable": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "audioVerified": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "audioVerified": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "audioPaths"
+              ],
+              "properties": {
+                "audioPaths": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

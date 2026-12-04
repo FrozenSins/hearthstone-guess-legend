@@ -1,0 +1,17 @@
+[package]
+name = "hearthstone-guess-legend"
+version = "0.28.0"
+description = "Hearthstone: Угадай легенду"
+authors = ["You"]
+edition = "2021"
+
+[lib]
+name = "hearthstone_guess_legend_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }

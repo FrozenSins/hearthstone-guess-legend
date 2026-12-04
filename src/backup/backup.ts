@@ -33,7 +33,7 @@ export async function saveAppSettings(settings: AppSettings): Promise<void> {
 
 export async function loadAppSettings(): Promise<AppSettings | null> {
   const db = await getDatabase();
-  const rows = await db.select<{ value: string }>(`SELECT value FROM user_settings WHERE key = 'app_settings' LIMIT 1`);
+  const rows = await db.select<{ value: string }[]>(`SELECT value FROM user_settings WHERE key = 'app_settings' LIMIT 1`);
   if (!rows.length) return null;
   try {
     const value = JSON.parse(rows[0].value) as AppSettings;
@@ -48,7 +48,7 @@ export async function createBackup(settings: AppSettings): Promise<BackupPayload
   const data = {} as BackupPayload["data"];
   for (const table of TABLES) {
     // Table names come only from the fixed allowlist above.
-    data[table] = await db.select<Row>(`SELECT * FROM ${table}`) as never;
+    data[table] = await db.select<Row[]>(`SELECT * FROM ${table}`) as never;
   }
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, createdAt: new Date().toISOString(), appSettings: settings, data };
 }

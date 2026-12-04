@@ -71,7 +71,7 @@ export async function saveImportedCards(cards: CardRecord[]): Promise<void> {
 export async function loadImportedCards(): Promise<CardRecord[]> {
   const db = await getDatabase();
   await db.execute(`CREATE TABLE IF NOT EXISTS card_catalog (id TEXT PRIMARY KEY NOT NULL, card_json TEXT NOT NULL, imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
-  const rows = await db.select<{ card_json: string }>('SELECT card_json FROM card_catalog ORDER BY id');
+  const rows = await db.select<{ card_json: string }[]>('SELECT card_json FROM card_catalog ORDER BY id');
   return rows.map(row => JSON.parse(row.card_json) as CardRecord);
 }
 
@@ -94,7 +94,7 @@ export function saveActiveGame(state: PersistedGameState): Promise<void> {
 export async function loadActiveGame(): Promise<PersistedGameState | null> {
   await activeGameWriteQueue;
   const db = await getDatabase();
-  const rows = await db.select<{ state_json: string }>(`SELECT state_json FROM game_sessions WHERE id = 'active' LIMIT 1`);
+  const rows = await db.select<{ state_json: string }[]>(`SELECT state_json FROM game_sessions WHERE id = 'active' LIMIT 1`);
   if (!rows.length) return null;
   try {
     const parsed: unknown = JSON.parse(rows[0].state_json);
@@ -126,7 +126,7 @@ async function recordFinishedRoundNow(
   const db = await getDatabase();
   const port: RoundPersistencePort = {
     begin: async () => { await db.execute("BEGIN TRANSACTION"); },
-    hasRound: async id => (await db.select<{ id: string }>("SELECT id FROM game_rounds WHERE id = $1 LIMIT 1", [id])).length > 0,
+    hasRound: async id => (await db.select<{ id: string }[]>("SELECT id FROM game_rounds WHERE id = $1 LIMIT 1", [id])).length > 0,
     insertRound: async (id, record) => {
       await db.execute(
         `INSERT INTO game_rounds (id, session_id, mode, card_id, card_json, status, mistakes, hints, score)
@@ -158,7 +158,7 @@ export interface GameStatisticsRow {
 }
 export async function loadGameStatistics(): Promise<GameStatisticsRow[]> {
   const db = await getDatabase();
-  return db.select<GameStatisticsRow>(`
+  return db.select<GameStatisticsRow[]>(`
     SELECT mode, COUNT(*) AS rounds,
       SUM(CASE WHEN status = 'won' THEN 1 ELSE 0 END) AS won,
       SUM(CASE WHEN status <> 'won' THEN 1 ELSE 0 END) AS not_won,
@@ -169,14 +169,14 @@ export async function loadGameStatistics(): Promise<GameStatisticsRow[]> {
 
 export async function loadMistakeCollection(): Promise<CardRecord[]> {
   const db = await getDatabase();
-  const rows = await db.select<{ card_json: string }>(`SELECT card_json FROM mistake_collection ORDER BY updated_at DESC`);
+  const rows = await db.select<{ card_json: string }[]>(`SELECT card_json FROM mistake_collection ORDER BY updated_at DESC`);
   return rows.map(row => JSON.parse(row.card_json) as CardRecord);
 }
 
 
 export async function loadPlayerProfile(): Promise<PlayerProfile | null> {
   const db = await getDatabase();
-  const rows = await db.select<{ profile_json: string }>(`SELECT profile_json FROM player_profile WHERE id = 1 LIMIT 1`);
+  const rows = await db.select<{ profile_json: string }[]>(`SELECT profile_json FROM player_profile WHERE id = 1 LIMIT 1`);
   if (!rows.length) return null;
   try {
     const value = JSON.parse(rows[0].profile_json) as PlayerProfile;
@@ -203,7 +203,7 @@ export async function awardRoundXp(sessionId: string, roundIndex: number, amount
 
 export async function loadTotalXp(): Promise<number> {
   const db = await getDatabase();
-  const rows = await db.select<{ total: number | null }>(`SELECT SUM(amount) AS total FROM xp_events`);
+  const rows = await db.select<{ total: number | null }[]>(`SELECT SUM(amount) AS total FROM xp_events`);
   return Number(rows[0]?.total ?? 0);
 }
 
@@ -213,7 +213,7 @@ async function readAchievementMetrics(): Promise<AchievementMetrics> {
   const rows = await db.select<{
     rounds: number | null; wins: number | null; perfect: number | null;
     voice_wins: number | null; hard_wins: number | null; points: number | null; unique_cards: number | null;
-  }>(`SELECT COUNT(*) AS rounds,
+  }[]>(`SELECT COUNT(*) AS rounds,
       SUM(CASE WHEN status = 'won' THEN 1 ELSE 0 END) AS wins,
       SUM(CASE WHEN status = 'won' AND mistakes = 0 AND hints = 0 THEN 1 ELSE 0 END) AS perfect,
       SUM(CASE WHEN status = 'won' AND mode = 'voice' THEN 1 ELSE 0 END) AS voice_wins,
@@ -245,7 +245,7 @@ export async function loadAchievements(): Promise<AchievementView[]> {
   const db = await getDatabase();
   const [metrics, rows] = await Promise.all([
     readAchievementMetrics(),
-    db.select<{ achievement_id: string; unlocked_at: string }>(
+    db.select<{ achievement_id: string; unlocked_at: string }[]>(
       `SELECT achievement_id, unlocked_at FROM achievement_unlocks ORDER BY unlocked_at`
     )
   ]);
@@ -273,7 +273,7 @@ export async function addErrorLogEntry(entry: { type: string; message: string; d
 export async function loadRecentErrorLogs(limit = 20): Promise<ErrorLogEntry[]> {
   const db = await getDatabase();
   const safeLimit = Math.max(1, Math.min(200, Math.floor(limit)));
-  return db.select<ErrorLogEntry>(
+  return db.select<ErrorLogEntry[]>(
     `SELECT id, type, message, details, created_at FROM error_log ORDER BY created_at DESC LIMIT ${safeLimit}`
   );
 }

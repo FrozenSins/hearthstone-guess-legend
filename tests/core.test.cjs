@@ -161,12 +161,20 @@ test('импорт отклоняет отсутствующие медиафа�
   assert.equal(present.accepted, 1);
 });
 
-test('импорт отклоняет некорректные ID, повторные псевдонимы и неполные характеристики', () => {
+test('импорт отклоняет некорректные ID и повторные псевдонимы', () => {
   const malformed = validateCardImport([{ ...card, id: '../bad', aliasesRu: ['Один', ' Один '], health: undefined }]);
   assert.equal(malformed.accepted, 0);
   assert.ok(malformed.issues.some(x => x.field === 'id'));
   assert.ok(malformed.issues.some(x => x.field === 'aliasesRu'));
-  assert.ok(malformed.issues.some(x => x.field === 'attack/health'));
+});
+
+test('импорт принимает независимые характеристики героя и оружия', () => {
+  const hero = validateCardImport([{ ...card, id: 'qa-hero', cardType: 'Герой', attack: undefined, health: 30, armor: 5 }]);
+  assert.equal(hero.accepted, 1);
+  assert.equal(hero.cards[0].armor, 5);
+  const weapon = validateCardImport([{ ...card, id: 'qa-weapon', cardType: 'Оружие', attack: 3, health: undefined, durability: 2 }]);
+  assert.equal(weapon.accepted, 1);
+  assert.equal(weapon.cards[0].durability, 2);
 });
 
 

@@ -100,22 +100,6 @@
           {
             "if": {
               "properties": {
-                "playable": {
-                  "const": true
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "audioVerified": {
-                  "const": true
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
                 "audioVerified": {
                   "const": true
                 }

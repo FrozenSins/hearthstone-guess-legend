@@ -48,7 +48,8 @@ function recordIfFinished(state: GameState) {
 export const useGameStore = create<GameState>((set, get) => ({
   sessionId: "", mode: "classic", cards: [], order: [], index: 0, round: null, completed: 0,
   start: (mode, importedCards = []) => {
-    const cards = importedCards.filter(card => card.playable && card.audioVerified);
+    // Обычные режимы используют все проверенные игровые карты; голосовой режим — только карты с проверенной озвучкой.
+    const cards = importedCards.filter(card => card.playable && (mode !== "voice" || card.audioVerified));
     const order = shuffled(cards);
     const card = cards.find(x => x.id === order[0]);
     const next: GameState = { ...get(), sessionId: makeSessionId(), mode, cards, order, index: 0,

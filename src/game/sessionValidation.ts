@@ -15,8 +15,8 @@ function isCard(value: unknown): value is CardRecord {
     typeof card.cardType === "string" && Number.isFinite(card.manaCost) &&
     card.rarity === "legendary" && typeof card.effect === "string" &&
     typeof card.flavourText === "string" && typeof card.audioVerified === "boolean" &&
-    typeof card.playable === "boolean" && Array.isArray(card.audioPaths) &&
-    card.audioPaths.every(x => typeof x === "string" && x.length > 0) &&
+    typeof card.playable === "boolean" &&
+    (card.audioPaths === undefined || (Array.isArray(card.audioPaths) && card.audioPaths.every(x => typeof x === "string" && x.length > 0))) &&
     (card.artPath === undefined || typeof card.artPath === "string") &&
     (card.attack === undefined || Number.isFinite(card.attack)) &&
     (card.health === undefined || Number.isFinite(card.health));
@@ -48,7 +48,7 @@ export function validatePersistedGame(value: unknown): boolean {
   const round = state.round as RoundState;
   const ids = cards.map(card => card.id);
   if (new Set(ids).size !== ids.length) return false;
-  if (cards.some(card => !card.playable || !card.audioVerified)) return false;
+  if (cards.some(card => !card.playable || (state.mode === "voice" && !card.audioVerified))) return false;
   if (order.length !== cards.length || order.some(id => !ids.includes(id))) return false;
   if (new Set(order).size !== order.length) return false;
   if ((state.mode === "voice" || state.mode === "hard") && round.usedHints.length > 0) return false;

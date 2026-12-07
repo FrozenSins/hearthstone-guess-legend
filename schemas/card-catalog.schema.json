@@ -68,6 +68,14 @@
             "type": "number",
             "minimum": 0
           },
+          "durability": {
+            "type": "number",
+            "minimum": 0
+          },
+          "armor": {
+            "type": "number",
+            "minimum": 0
+          },
           "rarity": {
             "const": "legendary"
           },

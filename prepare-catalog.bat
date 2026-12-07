@@ -1,41 +1,42 @@
 @echo off
+chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
 echo ============================================
-echo Hearthstone: Ugaдай legendu - catalog builder
+echo Подготовка каталога Hearthstone: Угадай легенду
 echo ============================================
 echo.
 
 where node >nul 2>nul
 if errorlevel 1 (
-  echo Node.js is not installed or is not on PATH.
-  echo Install Node.js LTS, then run this file again.
+  echo Node.js не установлен или не найден в PATH.
+  echo Установи Node.js LTS и запусти этот файл снова.
   pause
   exit /b 1
 )
 
 if not exist "node_modules" (
-  echo Installing project dependencies...
+  echo Установка зависимостей проекта...
   call npm install --no-audit --no-fund
   if errorlevel 1 goto failed
 )
 
 echo.
-echo Downloading the Russian legendary pilot catalog and card art...
+echo Загрузка русских легендарных карт и иллюстраций...
 call npm run prepare:catalog
 if errorlevel 1 goto failed
 
 echo.
-echo Finished. Files are in the catalog-output folder:
+echo Готово. Файлы находятся в папке catalog-output:
 echo   cards.json
 echo   cards.zip
-echo Import cards.zip in the game's Catalog section.
+echo Импортируй cards.zip в разделе «Каталог карт» игры.
 pause
 exit /b 0
 
 :failed
 echo.
-echo Catalog preparation failed. Check the message above and try again.
+echo Не удалось подготовить каталог. Проверь сообщение выше и повтори попытку.
 pause
 exit /b 1

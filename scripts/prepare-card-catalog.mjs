@@ -63,9 +63,6 @@ function toRecord(card) {
   if (!typeNames[card.type] || !classNames[card.cardClass]) return null;
   const effect = cleanText(card.text);
   const flavourText = cleanText(card.flavor);
-  const hasAttack = Number.isFinite(card.attack);
-  const hasHealth = Number.isFinite(card.health);
-  if (hasAttack !== hasHealth) return null;
   return {
     id: card.id,
     nameRu: cleanText(card.name),
@@ -74,7 +71,10 @@ function toRecord(card) {
     cardClass: classNames[card.cardClass],
     cardType: typeNames[card.type],
     manaCost: card.cost,
-    ...(hasAttack ? { attack: card.attack, health: card.health } : {}),
+    ...(Number.isFinite(card.attack) ? { attack: card.attack } : {}),
+    ...(Number.isFinite(card.health) ? { health: card.health } : {}),
+    ...(Number.isFinite(card.durability) ? { durability: card.durability } : {}),
+    ...(Number.isFinite(card.armor) ? { armor: card.armor } : {}),
     rarity: "legendary",
     effect,
     flavourText,

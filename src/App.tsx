@@ -124,7 +124,7 @@ function Home({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
               <option value="practice">Практика</option><option value="hard">Сложный</option><option value="voice">Узнай по голосу</option>
             </select>
           </div>
-          <button className="primary-button" onClick={async () => { try { const cards = await loadImportedCards(); const playable = cards.filter(card => card.playable && card.audioVerified); if (!playable.length) { setStartMessage("В игровом каталоге пока нет карт с проверенной русской репликой. Сначала импортируй подготовленную базу в разделе «Каталог карт»."); return; } startGame(selectedMode, playable); setStartMessage(""); onNavigate("play"); } catch { setStartMessage("Не удалось прочитать локальный каталог. Проверь подключение базы данных и повтори попытку."); } }}>
+          <button className="primary-button" onClick={async () => { try { const cards = await loadImportedCards(); const playable = cards.filter(card => card.playable && (selectedMode !== "voice" || card.audioVerified)); if (!playable.length) { setStartMessage(selectedMode === "voice" ? "В каталоге пока нет карт с проверенной русской репликой. Для этого режима нужны проверенные аудиофайлы." : "В игровом каталоге пока нет карт. Сначала импортируй карточные данные в разделе «Каталог карт»."); return; } startGame(selectedMode, playable); setStartMessage(""); onNavigate("play"); } catch { setStartMessage("Не удалось прочитать локальный каталог. Проверь подключение базы данных и повтори попытку."); } }}>
             <Gamepad2 size={18} /> Начать игру <ChevronRight size={18} />
           </button>
           {startMessage && <p className="feedback error-text">{startMessage}</p>}

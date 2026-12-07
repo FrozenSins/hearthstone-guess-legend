@@ -61,7 +61,11 @@ function toRecord(card) {
   if (!card || card.collectible !== true || card.rarity !== "LEGENDARY") return null;
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(card.id ?? "")) return null;
   if (!String(card.name ?? "").trim() || !Number.isInteger(card.cost) || card.cost < 0) return null;
-  if (!typeNames[card.type] || !classNames[card.cardClass]) return null;
+  if (!typeNames[card.type]) return null;
+  const localizedClass = Array.isArray(card.classes) && card.classes.length
+    ? card.classes.map(classId => classNames[classId]).filter(Boolean).join(" / ") || classNames[card.cardClass]
+    : classNames[card.cardClass];
+  if (!localizedClass) return null;
   const effect = cleanText(card.text);
   const flavourText = cleanText(card.flavor);
   return {
@@ -69,7 +73,7 @@ function toRecord(card) {
     nameRu: cleanText(card.name),
     aliasesRu: [],
     expansion: setNames[card.set] ?? `Набор ${card.set ?? "не указан"}`,
-    cardClass: classNames[card.cardClass],
+    cardClass: localizedClass,
     cardType: typeNames[card.type],
     manaCost: card.cost,
     ...(Number.isFinite(card.attack) ? { attack: card.attack } : {}),

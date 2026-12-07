@@ -19,7 +19,9 @@ function isCard(value: unknown): value is CardRecord {
     (card.audioPaths === undefined || (Array.isArray(card.audioPaths) && card.audioPaths.every(x => typeof x === "string" && x.length > 0))) &&
     (card.artPath === undefined || typeof card.artPath === "string") &&
     (card.attack === undefined || Number.isFinite(card.attack)) &&
-    (card.health === undefined || Number.isFinite(card.health));
+    (card.health === undefined || Number.isFinite(card.health)) &&
+    (card.durability === undefined || Number.isFinite(card.durability)) &&
+    (card.armor === undefined || Number.isFinite(card.armor));
 }
 
 function isRound(value: unknown): value is RoundState {

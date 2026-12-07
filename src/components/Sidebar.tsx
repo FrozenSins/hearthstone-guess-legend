@@ -40,7 +40,7 @@ export function Sidebar() {
       </nav>
       <div className="sidebar-footer">
         <div className="offline-indicator"><span /> Автономный режим</div>
-        <small>Личная версия · 0.28.0</small>
+        <small>Личная версия · 0.29.0</small>
       </div>
     </aside>
   );

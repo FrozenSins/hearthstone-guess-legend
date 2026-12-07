@@ -7,6 +7,20 @@
     "core:default",
     "sql:default",
     "sql:allow-execute",
-    "sql:allow-select"
+    "sql:allow-select",
+    "fs:default",
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [
+        { "path": "$APPDATA/card-catalog" },
+        { "path": "$APPDATA/card-catalog/**/*" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-file",
+      "allow": [
+        { "path": "$APPDATA/card-catalog/**/*" }
+      ]
+    }
   ]
 }

@@ -13,7 +13,7 @@ const compile = spawnSync(tsc, [
   '--outDir', output, '--rootDir', resolve(root, 'src'), '--skipLibCheck',
   resolve(root, 'src/game/cardTypes.ts'), resolve(root, 'src/game/normalizeAnswer.ts'),
   resolve(root, 'src/game/score.ts'), resolve(root, 'src/game/gameEngine.ts'), resolve(root, 'src/game/roundAccounting.ts'),
-  resolve(root, 'src/game/cardImport.ts'), resolve(root, 'src/game/catalogIndex.ts'), resolve(root, 'src/db/pendingWriteBarrier.ts'), resolve(root, 'src/game/sessionValidation.ts'), resolve(root, 'src/game/roundPersistence.ts'), resolve(root, 'src/updates/updateManifest.ts'), resolve(root, 'src/backup/mergePolicy.ts'), resolve(root, 'src/backup/backupValidation.ts'), resolve(root, 'src/backup/backupRestore.ts')
+  resolve(root, 'src/game/cardImport.ts'), resolve(root, 'src/game/cardArchive.ts'), resolve(root, 'src/game/catalogIndex.ts'), resolve(root, 'src/db/pendingWriteBarrier.ts'), resolve(root, 'src/game/sessionValidation.ts'), resolve(root, 'src/game/roundPersistence.ts'), resolve(root, 'src/updates/updateManifest.ts'), resolve(root, 'src/backup/mergePolicy.ts'), resolve(root, 'src/backup/backupValidation.ts'), resolve(root, 'src/backup/backupRestore.ts')
 ], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 if (compile.status !== 0) process.exit(compile.status ?? 1);
 writeFileSync(resolve(output, 'package.json'), '{"type":"commonjs"}');

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/pilot-card-catalog
+      - feature/catalog-zip-import
   pull_request:
 
 jobs:
@@ -20,5 +21,42 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run core tests
         run: npm run test:core
+      - name: Check catalog generator syntax
+        run: node --check scripts/prepare-card-catalog.mjs
       - name: TypeScript and frontend build
         run: npm run build
+
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Rust (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis --yes --no-progress
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate pilot catalog and local art ZIP
+        run: npm run prepare:catalog
+      - name: Run core tests
+        run: npm run test:core
+      - name: Check release configuration
+        run: npm run check:release
+      - name: Build Windows installer
+        run: npm run tauri:build
+        env:
+          TAURI_ENV_PLATFORM: windows
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: hearthstone-guess-legend-windows-pilot
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

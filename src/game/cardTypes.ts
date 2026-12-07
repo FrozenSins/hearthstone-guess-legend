@@ -2,9 +2,9 @@ export interface CardRecord {
   id: string; nameRu: string; aliasesRu: string[]; expansion: string;
   cardClass: string; cardType: string; manaCost: number; attack?: number; health?: number; durability?: number; armor?: number;
   rarity: "legendary"; effect: string; flavourText: string;
-  /** Relative path under public/, e.g. ./media/card-id/art.webp */
+  /** Local art path during JSON import; stored as a Tauri asset URL after ZIP import. */
   artPath?: string;
-  /** One or more verified Russian Play voice files under public/. */
+  /** Verified Russian Play voice paths; stored as Tauri asset URLs after ZIP import. */
   audioPaths?: string[];
   audioVerified: boolean; playable: boolean;
 }

@@ -52,7 +52,7 @@ export function validateCardImport(payload: unknown, options: ImportOptions = {}
       else if (options.availableMediaPaths && !options.availableMediaPaths.has(path)) issues.push({ index, cardId: id, field: `audioPaths[${audioIndex}]`, message: 'Аудиофайл отсутствует в локальном каталоге ресурсов.' });
     });
     if (raw.audioVerified === true && (!Array.isArray(raw.audioPaths) || raw.audioPaths.length === 0 || raw.audioPaths.some(path => !isLocalMediaPath(path)))) issues.push({ index, cardId: id, field: 'audioPaths', message: 'Для проверенного голоса укажи хотя бы один фактический аудиофайл в audioPaths.' });
-    if (raw.audioVerified !== true && raw.playable === true) issues.push({ index, cardId: id, field: 'playable', message: 'Карта без проверенной русской реплики не может быть игровой.' });
+    // Игровая доступность не зависит от наличия озвучки: голосовой режим отфильтрует такие карты отдельно.
     if (id && ids.has(id)) issues.push({ index, cardId: id, field: 'id', message: 'Повторяющийся ID карты.' });
     if (id) ids.add(id);
     if (issues.length === before) {

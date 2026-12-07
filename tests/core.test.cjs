@@ -5,6 +5,8 @@ const { calculateScore } = require('../.qa-dist/game/score.js');
 const { canAdvanceRound, createRound, submitAnswer, useHint, skipRound } = require('../.qa-dist/game/gameEngine.js');
 const { xpForRoundStatus, roundEventId, belongsInMistakeCollection } = require('../.qa-dist/game/roundAccounting.js');
 const { validateCardImport, verifyCardMedia, canCommitCardImport } = require('../.qa-dist/game/cardImport.js');
+const { readCardArchive } = require('../.qa-dist/game/cardArchive.js');
+const { zipSync, strToU8 } = require('fflate');
 const { buildCatalogSearchIndex, filterCatalogIndex, paginateCatalog } = require('../.qa-dist/game/catalogIndex.js');
 const { compareVersions, parseUpdateManifest } = require('../.qa-dist/updates/updateManifest.js');
 const { mergeMistakeRows, mergeAchievementRows, mergeSessionRows, findDuplicateKeys } = require('../.qa-dist/backup/mergePolicy.js');
@@ -38,6 +40,30 @@ test('импорт принимает AAC-аудио и проверяет по�
   const checked = await verifyCardMedia(twoCards, async () => { calls += 1; return true; });
   assert.equal(checked.accepted, 2);
   assert.equal(calls, 1);
+});
+
+test('ZIP-каталог распаковывает JSON и локальные медиафайлы с проверкой путей', async () => {
+  const zip = zipSync({
+    'cards.json': strToU8(JSON.stringify({ cards: [{ ...card, artPath: './media/qa-card-1/art.webp', audioPaths: undefined, audioVerified: false }] })),
+    'media/qa-card-1/art.webp': new Uint8Array([1, 2, 3, 4]),
+    'README.txt': strToU8('Pilot catalog')
+  });
+  const archive = await readCardArchive(zip);
+  assert.equal(archive.mediaFiles.size, 1);
+  assert.deepEqual([...archive.mediaFiles.get('media/qa-card-1/art.webp')], [1, 2, 3, 4]);
+  const parsed = validateCardImport(JSON.parse(archive.cardsJson), {
+    availableMediaPaths: new Set([...archive.mediaFiles.keys()].map(path => `./${path}`))
+  });
+  assert.equal(parsed.accepted, 1);
+  assert.equal(canCommitCardImport(parsed), true);
+});
+
+test('ZIP-каталог отклоняет попытки выхода из папки ресурсов', async () => {
+  const zip = zipSync({
+    'cards.json': strToU8(JSON.stringify({ cards: [card] })),
+    'media/../outside.png': new Uint8Array([1, 2, 3])
+  });
+  await assert.rejects(readCardArchive(zip), /небезопасный путь/);
 });
 
 test('ответы нормализуются: ё/е, регистр, дефисы и лишние пробелы', () => {

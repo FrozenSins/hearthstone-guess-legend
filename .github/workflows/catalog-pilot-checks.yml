@@ -44,6 +44,8 @@ jobs:
         run: choco install nsis --yes --no-progress
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
+      - name: Generate pilot catalog and local art ZIP
+        run: npm run prepare:catalog
       - name: Run core tests
         run: npm run test:core
       - name: Check release configuration

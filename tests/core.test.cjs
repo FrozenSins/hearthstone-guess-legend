@@ -228,6 +228,14 @@ test('восстановление принимает корректную ак�
   assert.equal(validatePersistedGame({ ...state, round: { ...state.round, status: 'won' } }), true);
 });
 
+test('сессия без аудио допустима в обычном режиме, но не в голосовом', () => {
+  const silentCard = { ...card, id: 'qa-silent-card', audioVerified: false, audioPaths: undefined };
+  const classic = { sessionId: 'session-silent', mode: 'classic', cards: [silentCard], order: [silentCard.id], index: 0, completed: 0,
+    round: { cardId: silentCard.id, status: 'playing', mistakes: [], usedHints: [], answer: '', score: 0 } };
+  assert.equal(validatePersistedGame(classic), true);
+  assert.equal(validatePersistedGame({ ...classic, mode: 'voice' }), false);
+});
+
 test('сохранённая сессия должна содержать полную перестановку карт и согласованный счётчик', () => {
   const state = { sessionId: 'session-qa', mode: 'classic', cards: [card], order: [card.id], index: 0,
     round: createRound(card), completed: 0 };

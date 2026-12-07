@@ -74,8 +74,15 @@ export function readCardArchive(input: Uint8Array): Promise<CardArchiveContents>
         fail(new Error("В ZIP одновременно присутствуют cards.json и catalog.json; оставь только один файл каталога."));
         return;
       }
+      let cardsJson: string;
+      try {
+        cardsJson = new TextDecoder("utf-8", { fatal: true }).decode(json);
+      } catch {
+        fail(new Error("cards.json должен быть корректным UTF-8 текстом."));
+        return;
+      }
       resolve({
-        cardsJson: new TextDecoder("utf-8", { fatal: true }).decode(json),
+        cardsJson,
         mediaFiles: new Map([...entries].filter(([name]) => name.startsWith("media/")))
       });
       settled = true;

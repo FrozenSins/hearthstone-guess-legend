@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { zipSync, strToU8 } from "fflate";
 
 const SOURCE_URL = "https://api.hearthstonejson.com/v1/latest/ruRU/cards.collectible.json";
 const limitArg = process.argv.find((arg) => arg.startsWith("--limit="));
@@ -117,17 +118,42 @@ if (selected.length < limit) {
   throw new Error(`Источник содержит только ${selected.length} подходящих карт; запрошено ${limit}.`);
 }
 
+const archiveFiles = {};
+const artBaseUrl = "https://art.hearthstonejson.com/v1/512x/";
+const artConcurrency = 4;
+for (let offset = 0; offset < selected.length; offset += artConcurrency) {
+  const batch = selected.slice(offset, offset + artConcurrency);
+  await Promise.all(batch.map(async card => {
+    const url = artBaseUrl + encodeURIComponent(card.id) + ".webp";
+    const imageResponse = await fetch(url, { headers: { "user-agent": "Hearthstone-Guess-Legend-catalog-builder/1.0" } });
+    if (!imageResponse.ok) throw new Error(`Не удалось получить иллюстрацию карты ${card.id}: HTTP ${imageResponse.status}.`);
+    const imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
+    if (imageBytes.length === 0 || imageBytes.length > 12 * 1024 * 1024) {
+      throw new Error(`Иллюстрация карты ${card.id} пуста или превышает 12 МБ.`);
+    }
+    const mediaPath = `media/${card.id}/art.webp`;
+    card.artPath = `./${mediaPath}`;
+    archiveFiles[mediaPath] = imageBytes;
+  }));
+}
+
 const payload = {
   cards: selected,
   source: "HearthstoneJSON ruRU cards.collectible.json",
   sourceUrl: SOURCE_URL,
+  artSource: "HearthstoneJSON 512x WebP card art API",
   generatedAt: new Date().toISOString(),
   selection: `Первые ${limit} подходящих легендарных коллекционных карт, сбалансированные по классам; без токенов и неколлекционных объектов.`,
-  note: "Поля audioVerified=false и playable=true означают, что карты доступны в обычных режимах, но не в режиме «Узнай по голосу». Аудиофайлы намеренно не включены."
+  note: "Карты доступны в обычных режимах. Русские голосовые реплики не включены и не считаются проверенными."
 };
 
 await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
+const cardsJson = JSON.stringify(payload, null, 2) + "\n";
+archiveFiles["cards.json"] = strToU8(cardsJson);
+await writeFile(outputPath, cardsJson, "utf8");
+const zipPath = outputPath.replace(/\\.json$/i, "") + ".zip";
+await writeFile(zipPath, zipSync(archiveFiles, { level: 6 }));
 console.log(`Создано ${selected.length} карт из ${candidates.length} легендарных коллекционных записей.`);
-console.log(`Файл: ${outputPath}`);
-console.log("Аудио не включено; все карты доступны только в обычных режимах.");
+console.log(`JSON: ${outputPath}`);
+console.log(`ZIP с иллюстрациями: ${zipPath}`);
+console.log("Русские аудиофайлы не включены; голосовой режим останется недоступен для этого набора.");

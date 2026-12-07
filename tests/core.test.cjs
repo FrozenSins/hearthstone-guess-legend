@@ -98,14 +98,15 @@ test('практика не заканчивается после трёх ош�
   assert.equal(skipRound(state).status, 'skipped');
 });
 
-test('импорт допускает только легендарные карты с проверенным локальным аудио', () => {
+test('импорт допускает легендарные карты без аудио для обычных режимов', () => {
   const valid = validateCardImport([card]);
   assert.equal(valid.accepted, 1);
   assert.equal(valid.rejected, 0);
   const remoteAudio = validateCardImport([{ ...card, audioPaths: ['https://example.com/voice.ogg'] }]);
   assert.equal(remoteAudio.accepted, 0);
-  const unverified = validateCardImport([{ ...card, audioVerified: false, playable: true }]);
-  assert.equal(unverified.accepted, 0);
+  const unverified = validateCardImport([{ ...card, audioVerified: false, audioPaths: undefined, playable: true }]);
+  assert.equal(unverified.accepted, 1);
+  assert.equal(unverified.cards[0].audioVerified, false);
   const wrongExtension = validateCardImport([{ ...card, audioPaths: ['./media/qa-card-1/voice.exe'] }]);
   assert.equal(wrongExtension.accepted, 0);
   const missingFile = validateCardImport([card], { availableMediaPaths: new Set() });

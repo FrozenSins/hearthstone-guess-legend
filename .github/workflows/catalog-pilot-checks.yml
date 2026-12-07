@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/pilot-card-catalog
+      - feature/catalog-zip-import
   pull_request:
 
 jobs:

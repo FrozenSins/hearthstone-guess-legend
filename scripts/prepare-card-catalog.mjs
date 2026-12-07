@@ -151,7 +151,7 @@ await mkdir(dirname(outputPath), { recursive: true });
 const cardsJson = JSON.stringify(payload, null, 2) + "\n";
 archiveFiles["cards.json"] = strToU8(cardsJson);
 await writeFile(outputPath, cardsJson, "utf8");
-const zipPath = outputPath.replace(/\\.json$/i, "") + ".zip";
+const zipPath = outputPath.replace(/\.json$/i, "") + ".zip";
 await writeFile(zipPath, zipSync(archiveFiles, { level: 6 }));
 console.log(`Создано ${selected.length} карт из ${candidates.length} легендарных коллекционных записей.`);
 console.log(`JSON: ${outputPath}`);

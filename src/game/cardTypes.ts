@@ -1,6 +1,6 @@
 export interface CardRecord {
   id: string; nameRu: string; aliasesRu: string[]; expansion: string;
-  cardClass: string; cardType: string; manaCost: number; attack?: number; health?: number;
+  cardClass: string; cardType: string; manaCost: number; attack?: number; health?: number; durability?: number; armor?: number;
   rarity: "legendary"; effect: string; flavourText: string;
   /** Relative path under public/, e.g. ./media/card-id/art.webp */
   artPath?: string;

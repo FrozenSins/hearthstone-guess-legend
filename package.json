@@ -11,7 +11,8 @@
     "tauri:build": "tauri build --bundles nsis",
     "tauri:dev": "tauri dev",
     "test:core": "node scripts/run-core-tests.mjs",
-    "check:release": "node scripts/check-release-readiness.mjs"
+    "check:release": "node scripts/check-release-readiness.mjs",
+    "prepare:catalog": "node scripts/prepare-card-catalog.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

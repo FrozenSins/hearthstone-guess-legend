@@ -35,9 +35,10 @@ export function validateCardImport(payload: unknown, options: ImportOptions = {}
     if (typeof raw.manaCost !== 'number' || !Number.isInteger(raw.manaCost) || raw.manaCost < 0) issues.push({ index, cardId: id, field: 'manaCost', message: 'Стоимость маны должна быть целым числом от 0.' });
     if (raw.attack !== undefined && (typeof raw.attack !== 'number' || !Number.isFinite(raw.attack) || raw.attack < 0)) issues.push({ index, cardId: id, field: 'attack', message: 'Атака должна быть неотрицательным числом.' });
     if (raw.health !== undefined && (typeof raw.health !== 'number' || !Number.isFinite(raw.health) || raw.health < 0)) issues.push({ index, cardId: id, field: 'health', message: 'Здоровье должно быть неотрицательным числом.' });
+    if (raw.durability !== undefined && (typeof raw.durability !== 'number' || !Number.isFinite(raw.durability) || raw.durability < 0)) issues.push({ index, cardId: id, field: 'durability', message: 'Прочность должна быть неотрицательным числом.' });
+    if (raw.armor !== undefined && (typeof raw.armor !== 'number' || !Number.isFinite(raw.armor) || raw.armor < 0)) issues.push({ index, cardId: id, field: 'armor', message: 'Броня должна быть неотрицательным числом.' });
     if (raw.aliasesRu !== undefined && (!Array.isArray(raw.aliasesRu) || raw.aliasesRu.some(x => typeof x !== 'string' || !x.trim() || x.length > 160))) issues.push({ index, cardId: id, field: 'aliasesRu', message: 'aliasesRu должен быть массивом непустых строк длиной до 160 символов.' });
     if (raw.aliasesRu !== undefined && Array.isArray(raw.aliasesRu) && new Set(raw.aliasesRu.map(x => typeof x === 'string' ? x.trim().toLocaleLowerCase('ru') : '')).size !== raw.aliasesRu.length) issues.push({ index, cardId: id, field: 'aliasesRu', message: 'Альтернативные названия не должны повторяться.' });
-    if ((raw.attack === undefined) !== (raw.health === undefined)) issues.push({ index, cardId: id, field: 'attack/health', message: 'Атака и здоровье должны быть указаны вместе либо оба отсутствовать.' });
     if (typeof raw.audioVerified !== 'boolean') issues.push({ index, cardId: id, field: 'audioVerified', message: 'Необходимо явно указать статус проверки русской реплики.' });
     if (typeof raw.playable !== 'boolean') issues.push({ index, cardId: id, field: 'playable', message: 'Необходимо явно указать возможность использования в игре.' });
     if (raw.artPath !== undefined) {
@@ -60,6 +61,7 @@ export function validateCardImport(payload: unknown, options: ImportOptions = {}
         id: id!, nameRu: raw.nameRu as string, aliasesRu: (raw.aliasesRu as string[] | undefined) ?? [],
         expansion: raw.expansion as string, cardClass: raw.cardClass as string, cardType: raw.cardType as string,
         manaCost: raw.manaCost as number, attack: raw.attack as number | undefined, health: raw.health as number | undefined,
+        durability: raw.durability as number | undefined, armor: raw.armor as number | undefined,
         rarity: 'legendary', effect: raw.effect as string, flavourText: raw.flavourText as string,
         artPath: raw.artPath as string | undefined, audioPaths: raw.audioPaths as string[] | undefined,
         audioVerified: raw.audioVerified as boolean, playable: raw.playable as boolean

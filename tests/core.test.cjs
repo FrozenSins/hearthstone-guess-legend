@@ -98,14 +98,15 @@ test('практика не заканчивается после трёх ош�
   assert.equal(skipRound(state).status, 'skipped');
 });
 
-test('импорт допускает только легендарные карты с проверенным локальным аудио', () => {
+test('импорт допускает легендарные карты без аудио для обычных режимов', () => {
   const valid = validateCardImport([card]);
   assert.equal(valid.accepted, 1);
   assert.equal(valid.rejected, 0);
   const remoteAudio = validateCardImport([{ ...card, audioPaths: ['https://example.com/voice.ogg'] }]);
   assert.equal(remoteAudio.accepted, 0);
-  const unverified = validateCardImport([{ ...card, audioVerified: false, playable: true }]);
-  assert.equal(unverified.accepted, 0);
+  const unverified = validateCardImport([{ ...card, audioVerified: false, audioPaths: undefined, playable: true }]);
+  assert.equal(unverified.accepted, 1);
+  assert.equal(unverified.cards[0].audioVerified, false);
   const wrongExtension = validateCardImport([{ ...card, audioPaths: ['./media/qa-card-1/voice.exe'] }]);
   assert.equal(wrongExtension.accepted, 0);
   const missingFile = validateCardImport([card], { availableMediaPaths: new Set() });
@@ -160,12 +161,20 @@ test('импорт отклоняет отсутствующие медиафа�
   assert.equal(present.accepted, 1);
 });
 
-test('импорт отклоняет некорректные ID, повторные псевдонимы и неполные характеристики', () => {
+test('импорт отклоняет некорректные ID и повторные псевдонимы', () => {
   const malformed = validateCardImport([{ ...card, id: '../bad', aliasesRu: ['Один', ' Один '], health: undefined }]);
   assert.equal(malformed.accepted, 0);
   assert.ok(malformed.issues.some(x => x.field === 'id'));
   assert.ok(malformed.issues.some(x => x.field === 'aliasesRu'));
-  assert.ok(malformed.issues.some(x => x.field === 'attack/health'));
+});
+
+test('импорт принимает независимые характеристики героя и оружия', () => {
+  const hero = validateCardImport([{ ...card, id: 'qa-hero', cardType: 'Герой', attack: undefined, health: 30, armor: 5 }]);
+  assert.equal(hero.accepted, 1);
+  assert.equal(hero.cards[0].armor, 5);
+  const weapon = validateCardImport([{ ...card, id: 'qa-weapon', cardType: 'Оружие', attack: 3, health: undefined, durability: 2 }]);
+  assert.equal(weapon.accepted, 1);
+  assert.equal(weapon.cards[0].durability, 2);
 });
 
 
@@ -225,6 +234,14 @@ test('восстановление принимает корректную ак�
     round: { cardId: card.id, status: 'playing', mistakes: ['ошибка'], usedHints: ['stats'], answer: 'ответ', score: 0 } };
   assert.equal(validatePersistedGame(state), true);
   assert.equal(validatePersistedGame({ ...state, round: { ...state.round, status: 'won' } }), true);
+});
+
+test('сессия без аудио допустима в обычном режиме, но не в голосовом', () => {
+  const silentCard = { ...card, id: 'qa-silent-card', audioVerified: false, audioPaths: undefined };
+  const classic = { sessionId: 'session-silent', mode: 'classic', cards: [silentCard], order: [silentCard.id], index: 0, completed: 0,
+    round: { cardId: silentCard.id, status: 'playing', mistakes: [], usedHints: [], answer: '', score: 0 } };
+  assert.equal(validatePersistedGame(classic), true);
+  assert.equal(validatePersistedGame({ ...classic, mode: 'voice' }), false);
 });
 
 test('сохранённая сессия должна содержать полную перестановку карт и согласованный счётчик', () => {

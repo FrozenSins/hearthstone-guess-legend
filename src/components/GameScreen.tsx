@@ -28,7 +28,14 @@ export function GameScreen() {
   const fogLevel = finished ? 3 : Math.min(3, round.mistakes.length);
   const modeNames = { classic: "Классический", endless: "Бесконечный", practice: "Практика", hard: "Сложный", voice: "Узнай по голосу" };
   const submit = () => { if (input.trim() && !finished) { game.answer(input); setInput(""); } };
-  const hintValue = (type: HintType) => type === "stats" ? `${card.manaCost} маны · ${card.attack ?? "—"}/${card.health ?? "—"}` : type === "effect" ? card.effect : card.flavourText;
+  const hintValue = (type: HintType) => {
+    if (type === "effect") return card.effect;
+    if (type === "flavour") return card.flavourText;
+    if (card.cardType === "Оружие") return `${card.manaCost} маны · атака ${card.attack ?? "—"} · прочность ${card.durability ?? "—"}`;
+    if (card.cardType === "Герой") return `${card.manaCost} маны · здоровье ${card.health ?? "—"} · броня ${card.armor ?? 0}`;
+    if (card.attack !== undefined || card.health !== undefined) return `${card.manaCost} маны · ${card.attack ?? "—"}/${card.health ?? "—"}`;
+    return `${card.manaCost} маны`;
+  };
   return <section className="content-page game-page">
     <div className="game-head"><div><div className="eyebrow">{modeNames[game.mode].toUpperCase()} · ТЕХНИЧЕСКИЙ ПРОТОТИП</div><h1>Угадай легенду</h1><p className="page-lead">Раунд {game.index + 1} из {game.order.length} · Завершено: {game.completed}</p></div><button className="secondary-button back-button" onClick={() => { setExitError(""); setExitDialogOpen(true); }}><ArrowLeft size={16}/> В меню</button></div>
     <div className="game-layout"><div className="game-main panel">

@@ -17,6 +17,7 @@ function isCard(value: unknown): value is CardRecord {
     typeof card.flavourText === "string" && typeof card.audioVerified === "boolean" &&
     typeof card.playable === "boolean" &&
     (card.audioPaths === undefined || (Array.isArray(card.audioPaths) && card.audioPaths.every(x => typeof x === "string" && x.length > 0))) &&
+    (card.audioVerified !== true || (Array.isArray(card.audioPaths) && card.audioPaths.length > 0)) &&
     (card.artPath === undefined || typeof card.artPath === "string") &&
     (card.attack === undefined || Number.isFinite(card.attack)) &&
     (card.health === undefined || Number.isFinite(card.health)) &&

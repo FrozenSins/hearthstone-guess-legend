@@ -1,0 +1,24 @@
+name: Catalog pilot checks
+
+on:
+  push:
+    branches:
+      - feature/pilot-card-catalog
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run core tests
+        run: npm run test:core
+      - name: TypeScript and frontend build
+        run: npm run build
